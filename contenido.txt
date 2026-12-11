@@ -4,5 +4,4 @@
 {subtitle: Muestra de proyectos}
 {text: Como ejemplo, aquí te dejo una imagen de un mod de Super Mario 64 EX Coop DX:}
 {image:cosmic-clones.png}
-{button: Visita mi canal de Juegos|https://youtube.com/@bitgames_oficial}
-{button: Visita mi canal de animacion|https://youtube.com/@ramon_animatión}
+{button: Visita mi canal de Juegos|https://youtube.com/@bitgames_oficial} {button: Visita mi canal de animacion|https://youtube.com/@ramon_animatión}
