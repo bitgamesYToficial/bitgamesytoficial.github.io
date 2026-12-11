@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi página</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--ac:#2563eb;--mut:#6b7280}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ececec;--mut:#9a9a9a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.site{background:var(--sbg,var(--bg));color:var(--sfg,var(--fg));min-height:100vh;padding:calc(32px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px))}
+.inner{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.inner>*{max-width:100%}
+h1,h2,p{margin:0}
+h1{font-size:2rem;line-height:1.2}
+h2{font-size:1.3rem;margin-top:10px}
+.sub{opacity:.7;font-size:1.1rem}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;background:var(--sac,var(--ac));color:#fff;text-decoration:none;font-weight:600}
+.btn.off{opacity:.45}
+a.lnk{color:var(--sac,var(--ac))}
+img{max-width:100%;height:auto;border-radius:8px}
+hr{width:100%;border:0;border-top:1px solid currentColor;opacity:.2}
+.empty{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="site" id="site"></div>
+<script>
+const box = document.getElementById('site');
+const $ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const okUrl = u => /^https:\/\//i.test(u);
+const okImg = u => /^https:\/\//i.test(u) || /^[\w\-. ]+\.(png|jpe?g|gif|webp|svg)$/i.test(u);
+const okHex = c => /^#[0-9a-f]{3,8}$/i.test(c);
+
+function render(src) {
+  const inner = $('main', 'inner');
+  const cfg = {};
+  let n = 0;
+  src.split('\n').forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const m = line.match(/^\{(\w+)(?::(.*))?\}$/);
+    if (!m) { if (line[0] !== '{') { n++; inner.append($('p', '', line)); } return; }
+    const k = m[1].toLowerCase(), v = (m[2] || '').trim();
+    const i = v.indexOf('|');
+    const a = i < 0 ? v : v.slice(0, i).trim();
+    const b = i < 0 ? '' : v.slice(i + 1).trim();
+    if (k === 'bg' || k === 'color' || k === 'accent') { if (okHex(a)) cfg[k] = a; return; }
+    if (k === 'tab') { cfg.tab = a; return; }
+    n++;
+    if (k === 'title') inner.append($('h1', '', a));
+    else if (k === 'subtitle') inner.append($('p', 'sub', a));
+    else if (k === 'section') inner.append($('h2', '', a));
+    else if (k === 'text') inner.append($('p', '', a));
+    else if (k === 'divider') inner.append($('hr'));
+    else if (k === 'button' || k === 'link') {
+      const good = okUrl(b);
+      const el = good ? $('a', k === 'button' ? 'btn' : 'lnk', a || b) : $('span', k === 'button' ? 'btn off' : 'lnk', a);
+      if (good) { el.href = b; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+      inner.append(el);
+    } else if (k === 'image') {
+      if (okImg(a)) { const im = $('img'); im.src = a; im.alt = b; inner.append(im); }
+    }
+  });
+  if (!n) inner.append($('p', 'empty', 'Página en construcción'));
+  box.replaceChildren(inner);
+  if (cfg.bg) { box.style.setProperty('--sbg', cfg.bg); document.body.style.background = cfg.bg; }
+  if (cfg.color) box.style.setProperty('--sfg', cfg.color);
+  if (cfg.accent) box.style.setProperty('--sac', cfg.accent);
+  if (cfg.tab) document.title = cfg.tab;
+}
+
+fetch('contenido.txt?v=' + Date.now())
+  .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+  .then(render)
+  .catch(() => box.append($('p', 'empty', 'No se pudo cargar el contenido.')));
+</script>
+</body>
+</html>
